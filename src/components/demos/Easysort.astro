@@ -1,0 +1,28 @@
+---
+import { terminalText } from '../../lib/easysort';
+---
+<div class="easysort">
+  <div class="actions js-only">
+    <button type="button" data-step="dry">Preview</button>
+    <button type="button" data-step="run">Sort it</button>
+    <button type="button" data-step="undo" disabled>Undo</button>
+  </div>
+  <pre class="term" aria-live="polite" tabindex="0" role="region" aria-label="easysort output">{terminalText('idle')}</pre>
+</div>
+<script>
+  import { terminalText, type Step } from '../../lib/easysort';
+  const root = document.querySelector<HTMLElement>('.easysort')!;
+  const term = root.querySelector('pre')!;
+  const btn = (s: Step) => root.querySelector<HTMLButtonElement>(`[data-step=${s}]`)!;
+  for (const step of ['dry', 'run', 'undo'] as const) {
+    btn(step).addEventListener('click', () => {
+      term.textContent = terminalText(step);
+      const sorted = step === 'run';
+      btn('undo').disabled = !sorted;
+      btn('run').disabled = sorted;
+      btn('dry').disabled = sorted;
+      if (sorted) btn('undo').focus({ preventScroll: true });
+      if (step === 'undo') btn('run').focus({ preventScroll: true });
+    });
+  }
+</script>

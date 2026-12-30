@@ -1,0 +1,9 @@
+---
+import { links } from '../data/profile';
+---
+<section id="contact" aria-labelledby="contact-h">
+  <h2 id="contact-h">Find me</h2>
+  <ul class="rows contact">
+    {links.map((l) => <li><a href={l.href}>{l.label}</a><span class="when">{l.note}</span></li>)}
+  </ul>
+</section>

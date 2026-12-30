@@ -1,0 +1,10 @@
+*.pdf
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+graphify-out/
+test-results/
+playwright-report/

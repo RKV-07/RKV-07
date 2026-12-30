@@ -1,0 +1,37 @@
+---
+import { collateralView } from '../../lib/collateral';
+const v = collateralView(0);
+---
+<div class="collateral" data-state={v.state}>
+  <label class="js-only">
+    <span>Market drop <output data-drop>0%</output></span>
+    <input type="range" min="0" max="50" value="0" step="1" />
+  </label>
+  <div class="gauge" aria-hidden="true"><i style={`--v:${v.ltv}`}></i><b>50% limit</b></div>
+  <dl>
+    <div><dt>Portfolio</dt><dd data-value>{v.valueText}</dd></div>
+    <div><dt>Loan</dt><dd>$70,000</dd></div>
+    <div><dt>Loan-to-value</dt><dd data-ltv>{v.ltvText}</dd></div>
+    <div><dt>Status</dt><dd data-status>{v.state}</dd></div>
+  </dl>
+  <p class="verdict" aria-live="polite">{v.advice}</p>
+</div>
+<script>
+  import { collateralView } from '../../lib/collateral';
+  const root = document.querySelector<HTMLElement>('.collateral')!;
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const input = root.querySelector('input')!;
+  const render = () => {
+    const v = collateralView(Number(input.value));
+    root.dataset.state = v.state;
+    $('[data-drop]').textContent = `${input.value}%`;
+    input.setAttribute('aria-valuetext', `${input.value}% drop`);
+    $('.gauge i').style.setProperty('--v', String(v.ltv));
+    $('[data-value]').textContent = v.valueText;
+    $('[data-ltv]').textContent = v.ltvText;
+    $('[data-status]').textContent = v.state;
+    $('.verdict').textContent = v.advice;
+  };
+  input.addEventListener('input', render);
+  render();
+</script>

@@ -1,0 +1,51 @@
+---
+import { featured, more } from '../data/projects';
+import Collateral from './demos/Collateral.astro';
+import Seating from './demos/Seating.astro';
+import Easysort from './demos/Easysort.astro';
+const [collateral, seating, easysort] = featured;
+const items = [
+  { ...collateral, Demo: Collateral },
+  { ...seating, Demo: Seating },
+  { ...easysort, Demo: Easysort },
+];
+---
+<section id="projects" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects</h2>
+  <p class="lede">Three you can try right here. The demos are simplified and use sample data.</p>
+  {items.map(({ Demo, ...p }) => (
+    <article class="project" id={p.id}>
+      <header>
+        <h3>{p.name}</h3>
+        <p>{p.line}</p>
+      </header>
+      <div class="demo" role="group" aria-label={`${p.name} demo`}>
+        <p class="hint js-only">{p.demoHint}</p>
+        <Demo />
+      </div>
+      <div class="foot">
+        <details>
+          <summary>How it works</summary>
+          <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
+          <p class="tools-used">{p.tools}</p>
+        </details>
+        <p class="out">
+          {p.live && <a href={p.live} aria-label={`${p.name} live app`}>Live app</a>}
+          <a href={p.repo} aria-label={`${p.name} source code`}>Code</a>
+        </p>
+      </div>
+    </article>
+  ))}
+  <h3 class="more-h">More projects</h3>
+  <ul class="rows more">
+    {more.map((p) => (
+      <li>
+        <div>
+          <h4><a href={p.repo}>{p.name}</a>{p.status && <span class="status">{p.status}</span>}</h4>
+          <p>{p.line}</p>
+          <p class="tools-used">{p.tools}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,19 @@
+---
+import { sections } from '../data/profile';
+---
+<header class="nav">
+  <nav aria-label="Sections">
+    <a class="brand" href="#top">RKV-07</a>
+    <ul>{sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ul>
+  </nav>
+  <div class="tools js-only">
+    <button type="button" data-open-palette aria-haspopup="dialog">
+      <span class="sr">Search and commands</span>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 4 4" /></svg>
+      <kbd>Ctrl K</kbd>
+    </button>
+    <button type="button" data-toggle-theme aria-label="Switch between light and dark">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path class="fill" d="M10 3a7 7 0 0 1 0 14z" /></svg>
+    </button>
+  </div>
+</header>

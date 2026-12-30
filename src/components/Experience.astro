@@ -1,0 +1,14 @@
+---
+import { experience } from '../data/profile';
+---
+<section id="experience" aria-labelledby="experience-h">
+  <h2 id="experience-h">Experience</h2>
+  <ol class="rows">
+    {experience.map((e) => (
+      <li class:list={{ current: e.current }}>
+        <div><h3>{e.role}</h3><p class="org">{e.org}</p><p>{e.detail}</p></div>
+        <span class="when">{e.when}</span>
+      </li>
+    ))}
+  </ol>
+</section>

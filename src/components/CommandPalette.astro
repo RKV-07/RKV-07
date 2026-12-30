@@ -1,0 +1,98 @@
+---
+import { links, sections } from '../data/profile';
+import { featured, more } from '../data/projects';
+import posts from '../data/snapshots/posts.json';
+const items = [
+  { label: 'About', kind: 'Section', href: '#about' },
+  ...sections.map((s) => ({ label: s.label, kind: 'Section', href: `#${s.id}` })),
+  { label: 'Stack', kind: 'Section', href: '#stack' },
+  { label: 'Education', kind: 'Section', href: '#education' },
+  ...featured.map((p) => ({ label: p.name, kind: 'Demo', href: `#${p.id}` })),
+  ...more.map((p) => ({ label: p.name, kind: 'Code', href: p.repo })),
+  ...posts.map((p) => ({ label: p.title, kind: 'Post', href: p.url })),
+  ...links.map((l) => ({ label: l.label, kind: 'Link', href: l.href })),
+  { label: 'Switch light / dark theme', kind: 'Action', href: '' },
+];
+---
+<dialog class="palette" aria-label="Search and commands">
+  <div class="bar">
+    <input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+      aria-label="Search this site" placeholder="Where to?" autocomplete="off" spellcheck="false" />
+    <button type="button" data-close>Close</button>
+  </div>
+  <ul id="palette-list" role="listbox" aria-label="Results">
+    {items.map((it, i) => (
+      <li role="option" id={`cmd-${i}`} aria-selected="false" data-href={it.href}><span>{it.label}</span><small>{it.kind}</small></li>
+    ))}
+  </ul>
+  <p class="empty" role="status"></p>
+</dialog>
+<script>
+  import { toggleTheme } from '../scripts/theme';
+  const dialog = document.querySelector<HTMLDialogElement>('.palette')!;
+  const input = dialog.querySelector('input')!;
+  const empty = dialog.querySelector('.empty')!;
+  const options = [...dialog.querySelectorAll<HTMLElement>('[role=option]')];
+  let active: HTMLElement | undefined;
+
+  const visible = () => options.filter((o) => !o.hidden);
+  const select = (el?: HTMLElement) => {
+    active?.setAttribute('aria-selected', 'false');
+    active = el;
+    el?.setAttribute('aria-selected', 'true');
+    el?.scrollIntoView({ block: 'nearest' });
+    if (el) input.setAttribute('aria-activedescendant', el.id);
+    else input.removeAttribute('aria-activedescendant');
+  };
+  const filter = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const o of options) {
+      const text = o.textContent!.toLowerCase();
+      o.hidden = !words.every((w) => text.includes(w));
+    }
+    const first = visible()[0];
+    empty.textContent = first ? '' : 'Nothing matches. Try “projects” or “blog”.';
+    select(first);
+  };
+  const open = () => {
+    if (dialog.open) return;
+    input.value = '';
+    dialog.showModal();
+    filter();
+    input.focus();
+  };
+  const run = (el?: HTMLElement) => {
+    if (!el) return;
+    dialog.close();
+    const href = el.dataset.href;
+    if (!href) toggleTheme();
+    else location.assign(href);
+  };
+
+  document.querySelector('[data-open-palette]')!.addEventListener('click', open);
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) return dialog.close();
+    run((e.target as Element).closest<HTMLElement>('[role=option]') ?? undefined);
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', (e) => {
+    const list = visible();
+    const at = active ? list.indexOf(active) : -1;
+    if (e.key === 'ArrowDown') select(list[(at + 1) % list.length]);
+    else if (e.key === 'ArrowUp') select(list[(at - 1 + list.length) % list.length]);
+    else if (e.key === 'Enter') run(active);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+    }
+  });
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelector('[data-open-palette] kbd')!.textContent = '⌘ K';
+  }
+</script>
