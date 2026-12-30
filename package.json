@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "refresh": "node scripts/refresh-data.mjs",
+    "readme-art": "node scripts/readme-art.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
